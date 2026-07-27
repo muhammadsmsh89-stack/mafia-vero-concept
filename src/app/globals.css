@@ -1,0 +1,211 @@
+@import "tailwindcss";
+
+:root {
+  --background: #060505;
+  --surface: #0d0c0b;
+  --surface-2: #161412;
+  --border: rgba(243, 239, 232, 0.09);
+  --border-strong: rgba(243, 239, 232, 0.2);
+  --foreground: #f3efe8;
+  --muted: #948d81;
+  --silver: #c6c3bd;
+  --gold: #b9925a;
+  --gold-soft: rgba(185, 146, 90, 0.5);
+  --gold-dim: rgba(185, 146, 90, 0.14);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-silver: var(--silver);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-dim: var(--gold-dim);
+  --font-display: var(--font-playfair);
+  --font-body: var(--font-manrope);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+  overscroll-behavior-y: none;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), Arial, sans-serif;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+  font-weight: 600;
+}
+
+::selection {
+  background: var(--gold);
+  color: #0d0c0b;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.eyebrow {
+  font-family: var(--font-body), Arial, sans-serif;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  font-size: 0.7rem;
+  color: var(--gold);
+}
+
+/* ---------- Custom cursor ---------- */
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 200;
+  border-radius: 999px;
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform;
+}
+
+.cursor-dot {
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+}
+
+.cursor-ring {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(243, 239, 232, 0.45);
+  align-items: center;
+  justify-content: center;
+  transition: width 0.28s ease, height 0.28s ease, border-color 0.28s ease, background 0.28s ease;
+}
+
+.cursor-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--background);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.cursor-ring.is-active {
+  width: 64px;
+  height: 64px;
+  background: var(--gold-dim);
+  border-color: var(--gold-soft);
+}
+
+.cursor-ring.has-label {
+  width: 92px;
+  height: 92px;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.cursor-ring.has-label .cursor-label {
+  opacity: 1;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+}
+
+/* ---------- Surfaces & textures ---------- */
+/* No backdrop-filter here on purpose: combined with position:fixed and
+   other compositing layers (WebGL canvas, mix-blend-mode elsewhere on the
+   page), backdrop-filter on iOS Safari is a known trigger for the whole
+   viewport rendering solid black. A solid-ish background reads almost as
+   well and never has that failure mode. */
+.glass {
+  background: rgba(10, 9, 8, 0.86);
+  border: 1px solid var(--border);
+}
+
+.bg-noise {
+  position: relative;
+}
+
+.bg-noise::before {
+  /* No mix-blend-mode: on iOS Safari, blend-mode layers combined with the
+     rest of this page's compositing (fixed elements, WebGL canvas,
+     animated transforms) are a known trigger for the whole viewport
+     rendering solid black. Plain low-opacity grain looks nearly identical. */
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.text-gradient-gold {
+  /* isolation: isolate gives this element its own stacking/compositing
+     context, which sidesteps a WebKit bug where background-clip:text
+     inside a transform-animated ancestor (framer-motion) can corrupt
+     rendering of the whole enclosing layer on iOS Safari. */
+  isolation: isolate;
+  background: linear-gradient(120deg, var(--foreground) 0%, var(--foreground) 40%, var(--gold) 75%, #7a5a2c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mask-fade-b {
+  mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent 100%);
+}
+
+.mask-fade-t {
+  mask-image: linear-gradient(to top, black 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 55%, transparent 100%);
+}
+
+.hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--surface-2);
+  border-radius: 999px;
+  border: 1px solid var(--background);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
